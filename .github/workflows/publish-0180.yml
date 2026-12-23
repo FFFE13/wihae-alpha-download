@@ -22,8 +22,11 @@ jobs:
           sha256sum -c SHA256SUMS.txt
           echo '0220db8055af1f5e60fb53691e236ac3dcab51f55702ac60f49327ed0aed25ac  WIHAE-ALPHA-v0.18.0.apk' | sha256sum -c -
           jq -e '.versionCode == 41 and .versionName == "0.18.0" and .size == 53791165' update.json
-          SIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
-          "$SIGNER" verify --print-certs WIHAE-ALPHA-v0.18.0.apk > signer.txt
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          SIGNER="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          test -x "$SIGNER" || sdkmanager 'build-tools;35.0.0'
+          "$SIGNER" verify --verbose --print-certs WIHAE-ALPHA-v0.18.0.apk | tee signer.txt
           grep -Fx 'Signer #1 certificate SHA-256 digest: 181c26579f4e10bf20eb8596299182fceb92ee33d6395a582fa1149aa2194031' signer.txt
       - name: Publish APK and update metadata
         env:
